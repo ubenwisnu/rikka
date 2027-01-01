@@ -1,6 +1,6 @@
 {
   "name": "rikka-mcp",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "description": "Remote MCP Server (Cloudflare Worker) for Rikka — Non-Destructive Security Audit Guard, 4D Maturity Evaluator (RIKKA-ARCH-01), Posture Scorer & OWASP WSTG v4.2 Registry.",
   "type": "module",

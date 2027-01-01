@@ -35,6 +35,7 @@
 - **Not a Replacement for Dedicated Scanners or Accredited Human Auditors**: Formal compliance certifications (PCI DSS v4.0.1 QSA, ISO/IEC 27001 certification audits) require accredited human auditors.
 - **HTTP `GET` Semantics Depend on Target Design**: Poorly designed legacy targets can mutate state on `GET`. Combine `mutating-tokens.json` with `probing_mode: "passive_only"` or `allowed_path_prefixes` on unfamiliar legacy systems.
 - **Regex Redaction Is Defense-in-Depth**: Anchored key and pattern redaction must always be paired with collector-side data minimization.
+- **Remote Stateless MCP Server (`workers/rikka-mcp/`) Privacy & Non-PII Redaction Scope**: The public MCP server at `https://rikka.ionixeternalstudio.co.id/mcp` processes JSON-RPC tool requests statelessly in memory with no database, KV, or payload persistence. Its `rikka_redact_telemetry` tool specifically targets **technical credentials and secrets** (Bearer/Basic tokens, JWTs, API keys, passwords, cookies, private keys, and sensitive credential keys) and **does not redact general PII**—personal names, email addresses, and other non-secret fields present in submitted audit telemetry are preserved and returned verbatim in the response. Do not submit unnecessary PII or production secrets; see `/privacy` for the full disclosure.
 
 ---
 

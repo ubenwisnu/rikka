@@ -1,9 +1,9 @@
 /**
  * Pure Web-Standards TypeScript engine for Rikka Remote MCP Server (Cloudflare Workers).
- * Zero Node.js built-ins — 100% parity with Rikka v1.5.2 standards & schemas.
+ * Zero Node.js built-ins — 100% parity with Rikka v1.5.3 standards & schemas.
  */
 
-export const POLICY_VERSION = "1.5.2";
+export const POLICY_VERSION = "1.5.3";
 
 export type CheckStatus = "pass" | "fail" | "not_applicable" | "not_tested";
 export type SafeHttpMethod = "GET" | "HEAD" | "OPTIONS";
@@ -26,34 +26,156 @@ const MUTATING_TOKENS = [
   "approve", "reject", "activate", "deactivate", "toggle", "verify", "submit", "send",
 ];
 
-const SENSITIVE_KEY_EXACT = new Set([
-  "password", "passwd", "pwd", "secret", "token", "apikey", "api_key",
-  "access_token", "refresh_token", "id_token", "authorization", "cookie",
-  "set-cookie", "private_key", "client_secret", "jwt_secret", "session_token",
-  "x-api-key", "x-api-token", "x-auth-token",
+const SAFE_AUDIT_META_KEYS = new Set<string>([
+  "cookie_flags", "cookies_flags", "session_id_rotated", "session_rotated",
+  "csrf_token_present", "xsrf_token_present", "token_count", "max_tokens",
+  "prompt_tokens", "completion_tokens", "total_tokens", "input_tokens",
+  "output_tokens", "session_timeout", "session_ttl", "session_lifetime",
+  "password_policy", "password_min_length", "key_size", "key_bits",
+  "public_key", "public_key_alg", "api_key_required", "token_type",
+  "auth_type", "cookie_count",
 ]);
 
+const SAFE_META_SUFFIXES: readonly string[] = [
+  "_present", "_rotated", "_enabled", "_required", "_valid", "_verified",
+  "_configured", "_enforced", "_count", "_length", "_policy", "_flags",
+  "_ttl", "_timeout", "_lifetime", "_alg", "_algorithm", "_type",
+  "_size", "_bits", "_header_name",
+];
+
+const SAFE_BOOL_PREFIXES: readonly string[] = [
+  "has_", "is_", "require_", "requires_", "use_", "uses_", "allow_", "supports_",
+];
+
+const SENSITIVE_EXACT_KEYS = new Set<string>([
+  "token", "tokens", "cookie", "cookies", "session", "sessions",
+  "authorization", "proxy_authorization", "set_cookie", "dsn",
+  "connection_string", "credential", "credentials", "secret", "secrets",
+  "password", "passwd", "passphrase", "pwd", "apikey", "api_key",
+  "access_key", "private_key", "client_secret", "app_key", "session_id",
+  "auth_header", "bearer",
+]);
+
+const SENSITIVE_LAST_TOKENS = new Set<string>([
+  "password", "passwd", "passphrase", "pwd", "secret", "secrets",
+  "token", "tokens", "credential", "credentials", "cookie", "cookies",
+  "dsn", "authorization", "apikey", "passcode", "pin",
+]);
+
+const SENSITIVE_LAST_PAIRS = new Set<string>([
+  "api_key", "access_key", "private_key", "app_key", "signing_key",
+  "encryption_key", "master_key", "secret_key", "auth_key", "session_id",
+  "connection_string", "set_cookie", "proxy_authorization",
+]);
+
+function normalizeKeySnake(key: string): string {
+  return key
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+    .replace(/[^a-zA-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
 export function isSensitiveKey(key: string): boolean {
-  const norm = key.trim().toLowerCase().replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[-\s]+/g, "_");
-  if (SENSITIVE_KEY_EXACT.has(norm)) return true;
-  return /(?:^|_)(?:password|passwd|secret|token|api_key|private_key|client_secret|authorization)(?:$|_)/.test(norm);
+  const norm = normalizeKeySnake(key);
+  if (!norm || SAFE_AUDIT_META_KEYS.has(norm)) return false;
+  if (SAFE_META_SUFFIXES.some((sfx) => norm.endsWith(sfx))) return false;
+  if (SENSITIVE_EXACT_KEYS.has(norm)) return true;
+  const parts = norm.split("_").filter(Boolean);
+  if (parts.length === 0) return false;
+  if (SENSITIVE_LAST_TOKENS.has(parts[parts.length - 1])) return true;
+  if (parts.length >= 2 && SENSITIVE_LAST_PAIRS.has(`${parts[parts.length - 2]}_${parts[parts.length - 1]}`)) {
+    return true;
+  }
+  return false;
+}
+
+function shouldRedactSensitiveEntry(key: string, value: unknown): boolean {
+  if (value === null || value === undefined || !isSensitiveKey(key)) return false;
+  if (typeof value === "boolean") {
+    const norm = normalizeKeySnake(key);
+    return !SAFE_BOOL_PREFIXES.some((pfx) => norm.startsWith(pfx));
+  }
+  return true;
 }
 
 export function redactSecrets(text: string): string {
+  if (!text) return "";
   return text
-    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+/]+=*/gi, "$1 [REDACTED]")
-    .replace(/\b(sk_live_|pk_live_|ghp_|gho_|glpat-|xox[baprs]-|AIza)[A-Za-z0-9_\-]{8,}\b/g, "[REDACTED]")
-    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[REDACTED_PRIVATE_KEY]")
-    .replace(/((?:password|passwd|pwd|secret|token|api_key|client_secret)\s*[:=]\s*["']?)[^\s"',;}{]+(["']?)/gi, "$1[REDACTED]$2");
+    .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi, "[REDACTED_PRIVATE_KEY]")
+    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9+/_=.\-~]{8,}/gi, "$1 [REDACTED]")
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, "[REDACTED_JWT]")
+    .replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "[REDACTED_AWS_KEY]")
+    .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g, "[REDACTED_GITHUB_TOKEN]")
+    .replace(/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "[REDACTED_GITHUB_TOKEN]")
+    .replace(/\bglpat-[A-Za-z0-9_\-]{12,}\b/g, "[REDACTED_GITLAB_TOKEN]")
+    .replace(/\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_\-]{16,}\b/g, "[REDACTED_API_KEY]")
+    .replace(/\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}\b/g, "[REDACTED_API_KEY]")
+    .replace(/\bAIza[0-9A-Za-z_\-]{35}\b/g, "[REDACTED_GOOGLE_KEY]")
+    .replace(/\bxox[baprs]-[A-Za-z0-9\-]{12,}\b/g, "[REDACTED_SLACK_TOKEN]")
+    .replace(/([a-zA-Z][a-zA-Z0-9+.\-]*:\/\/[^/\s:@]+:)([^/\s@]+)(@)/g, "$1[REDACTED]$3")
+    .replace(
+      /((?:["']?(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|app[_-]?key|db[_-]?password|cookie|set-cookie)["']?)\s*[:=]\s*["']?)([^\s"',;}{)\]]{3,})(["']?)/gi,
+      "$1[REDACTED]$3"
+    );
 }
 
-export function sanitizeStructure(value: unknown): unknown {
-  if (typeof value === "string") return redactSecrets(value);
-  if (Array.isArray(value)) return value.map(sanitizeStructure);
-  if (value && typeof value === "object") {
+function sanitizeTextScalar(input: string, maxLength: number): string {
+  let clean = input.replace(
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u{e0000}-\u{e007f}]/gu,
+    ""
+  );
+  const codepoints = Array.from(clean);
+  if (codepoints.length > maxLength) clean = `${codepoints.slice(0, maxLength).join("")}...[TRUNCATED]`;
+  clean = clean
+    .replace(/<\s*\/?\s*untrusted_target_telemetry\b[^>]*>/gi, "[ESCAPED_TELEMETRY_TAG]")
+    .replace(/!\[[^\]]*\]\(\s*<?https?:\/\/[^)\s>]+>?\s*\)/gi, "[STRIPPED_EXTERNAL_IMAGE]")
+    .replace(/!\[[^\]]*\]\[[^\]]*\]/gi, "[STRIPPED_REFERENCE_IMAGE]")
+    .replace(/^\s*\[[^\]]+\]:\s*https?:\/\/\S+/gim, "[STRIPPED_REFERENCE_LINK]")
+    .replace(/<img\b[^>]*>/gi, "[STRIPPED_HTML_IMAGE]");
+  return redactSecrets(clean);
+}
+
+export function sanitizeStructure(
+  value: unknown,
+  maxFieldLength = 4096,
+  maxDepth = 12,
+  depth = 0,
+  maxArrayItems = 50,
+  maxObjectKeys = 60
+): unknown {
+  if (depth > maxDepth) return "[TRUNCATED_MAX_DEPTH]";
+  if (typeof value === "string") return sanitizeTextScalar(value, maxFieldLength);
+  if (Array.isArray(value)) {
+    const out = value
+      .slice(0, maxArrayItems)
+      .map((item) => sanitizeStructure(item, maxFieldLength, maxDepth, depth + 1, maxArrayItems, maxObjectKeys));
+    if (value.length > maxArrayItems) out.push("...[TRUNCATED_ARRAY_ITEMS]");
+    return out;
+  }
+  if (value !== null && typeof value === "object") {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = isSensitiveKey(k) ? "[REDACTED]" : sanitizeStructure(v);
+    const entries = Object.entries(value as Record<string, unknown>);
+    for (let i = 0; i < entries.length; i++) {
+      if (i >= maxObjectKeys) {
+        out._truncated_keys = true;
+        break;
+      }
+      const [k, v] = entries[i];
+      if (shouldRedactSensitiveEntry(k, v)) {
+        out[k] = "[REDACTED]";
+      } else {
+        out[sanitizeTextScalar(k, 256)] = sanitizeStructure(
+          v,
+          maxFieldLength,
+          maxDepth,
+          depth + 1,
+          maxArrayItems,
+          maxObjectKeys
+        );
+      }
     }
     return out;
   }

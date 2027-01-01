@@ -1,6 +1,6 @@
 {
   "name": "rikka",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Rikka — 6-Layer Cognitive Knowledge Framework for Authorized Non-Destructive Security Audit Testing (Stress, VA, Safe Pentest & Executive Governance).",
   "author": {
     "name": "Uben Wisnu",
@@ -85,7 +85,7 @@
         "commerce_description": "Rikka is free, open-source (MIT), and does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "v1.5.2 — Cross-framework reachability calibration, 4-dimensional RIKKA-ARCH-01 maturity evaluator, and remote stateless MCP server at rikka.ionixeternalstudio.co.id."
+        "release_notes": "v1.5.3 — Added explicit /privacy policy disclosure and tool description clarifying that rikka_redact_telemetry targets technical secrets only and preserves/returns names and email addresses from submitted audit telemetry, synced camelCase/JWT/safe-metadata redaction parity in the remote Cloudflare Workers MCP server (rikka.ionixeternalstudio.co.id/mcp), and updated documentation."
       }
     }
   }

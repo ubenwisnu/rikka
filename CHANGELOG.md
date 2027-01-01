@@ -6,6 +6,20 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ---
 
+## [1.5.3] - 2027-01-01
+
+### Ditambahkan & Diperbaiki (Remote MCP Server, Kesiapan Plugin OpenAI, Keterbukaan Privasi & Paritas Redaksi Worker)
+- **Remote Stateless MCP Server di Cloudflare Workers (`workers/rikka-mcp/`, `.mcp.json`)**:
+  1. Menambahkan server MCP jarak jauh *stateless* (`MCP 2025-03-26`, *zero external runtime dependencies*) pada domain resmi **`https://rikka.ionixeternalstudio.co.id/mcp`** dengan 6 tool deterministik baca-saja (`rikka_evaluate_posture`, `rikka_evaluate_maturity`, `rikka_check_scope`, `rikka_redact_telemetry`, `rikka_lookup_wstg`, `rikka_export_sarif`) dan deklarasi akses publik tanpa autentikasi (`extensions.com.openai.auth.type = "none"`).
+  2. Menyediakan endpoint publik resmi `/health`, `/privacy`, `/terms`, `/support` (mendukung `GET` dan `HEAD`) serta endpoint verifikasi domain `/.well-known/openai-apps-challenge`.
+- **Keterbukaan Kebijakan Privasi & Kesiapan Review Plugin OpenAI (`workers/rikka-mcp/src/index.ts`, `.codex-plugin/plugin.json`)**:
+  1. **Pengungkapan Eksplisit Non-PII Redaction (`rikka_redact_telemetry`)**: Memperbarui halaman `/privacy` serta deskripsi dan skema tool `rikka_redact_telemetry` (`data.additionalProperties: true`) untuk menyatakan secara transparan bahwa tool hanya menyensor **kredensial/rahasia teknis** (*Bearer/Basic token, JWT, API key, password, cookie, private key*), **tidak menyensor PII umum**, sehingga nama personal dan alamat email yang terdapat pada telemetri audit yang dikirimkan akan dipertahankan dan dikembalikan apa adanya dalam respons tanpa penyimpanan persisten.
+  2. **Metadata & Kasus Uji Review Plugin (`.codex-plugin/plugin.json`)**: Menyelaraskan batas metadata OpenAI, URL kebijakan/dukungan resmi, serta menyematkan 5 kasus uji positif dan 3 kasus uji negatif untuk validasi review plugin.
+- **Paritas Penuh Mesin Redaksi Worker (`workers/rikka-mcp/src/rikkaEngine.ts`)**: Menyelaraskan 100% mesin redaksi `workers/rikka-mcp` dengan `examples/rikkaGuard.ts` dan `standards/redaction-test-vectors.json` — memperbaiki urutan normalisasi *camelCase* (`userPassword`, `jwtSecret`, `sessionToken`), redaksi subpohon objek/array & nilai non-string, daftar aman metadata audit (`cookie_flags`, `session_id_rotated`, `max_tokens`, sufiks/prefiks boolean aman), pola token JWT/AWS/GitHub/GitLab/Slack/URI, sanitasi karakter kontrol/Unicode BiDi/Tag dan *beacon* gambar, serta batas kedalaman & panjang data.
+- **Higiene Pemindaian CI (`scripts/validate.sh`)**: Mengecualikan artefak build/dependensi lokal (`node_modules`, `.wrangler`, `dist`) pada pemindaian kebocoran rahasia di `scripts/validate.sh`.
+
+---
+
 ## [1.5.2] - 2026-12-18
 
 ### Diperkeras & Dikalibrasi (Keterjangkauan Lintas-Framework, Anti-False-Positive SAST/SCA & Aset Plugin)

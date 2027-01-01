@@ -5,8 +5,8 @@ description: >
   dated PHP/FastCGI CVE thresholds, OS-distro backport confidence, and vendor hygiene (va).
 layer: memory
 agent: va
-version: 1.5.2
-last_updated: 2026-12-17
+version: 1.5.3
+last_updated: 2027-01-01
 ---
 
 # MEMORY — Vulnerability Assessment Specialist (`va`)

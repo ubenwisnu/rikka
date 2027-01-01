@@ -14,14 +14,14 @@
   <a href="examples/case-study-walkthrough.md">Studi Kasus</a> &nbsp;·&nbsp;
   <a href="MINDMAP.md">Mindmap</a> &nbsp;·&nbsp;
   <a href="rikka-skills.json">Manifest</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">v1.5.2</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">v1.5.3</a> &nbsp;·&nbsp;
   <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/ubenwisnu/rikka/actions/workflows/validate.yml"><img src="https://github.com/ubenwisnu/rikka/actions/workflows/validate.yml/badge.svg" alt="Validasi CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-228AD6.svg?style=flat-square" alt="Lisensi MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/rilis-v1.5.2-EC1B7C.svg?style=flat-square" alt="Rilis v1.5.2"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/rilis-v1.5.3-EC1B7C.svg?style=flat-square" alt="Rilis v1.5.3"></a>
   <a href="#mulai-cepat--integrasi-4-bahasa"><img src="https://img.shields.io/badge/host_guard-Python%20%7C%20PHP%20%7C%20TS%20%7C%20Go-7B2CBF.svg?style=flat-square" alt="Host Guard 4 Bahasa"></a>
   <a href="evals/cases.jsonl"><img src="https://img.shields.io/badge/evals-60_rubrik_evaluasi-228AD6.svg?style=flat-square" alt="60 Rubrik Evaluasi"></a>
   <a href="memorys/attack-taxonomy/MEMORY.md"><img src="https://img.shields.io/badge/taksonomi-32_kelas_serangan-EC1B7C.svg?style=flat-square" alt="Taksonomi 32 Kelas Serangan"></a>
@@ -72,6 +72,7 @@ Berkas kognitif Rikka dapat dipasang sebagai *skill* di **Claude Code, Google An
 | **Provenance Bukti Ketat** | Status `confirmed` (`challenge.schema.json`) dan `verified` (`finding.schema.json`) **menolak teks bebas** dan mewajibkan objek `evidenceProvenance` terstruktur ber-`sha256`. |
 | **Guard, Transport & Kalkulator 4 Bahasa** | `examples/{RikkaGuard.php,rikka_guard.py,rikkaGuard.ts,go/rikka_guard.go}` menegakkan metode `GET`/`HEAD`/`OPTIONS`, *port allowlist* (`[80, 443]`), blokir IP non-global IANA termasuk **NAT64 `64:ff9b::/96` & `64:ff9b:1::/48`**, IPv4-mapped IPv6 `::ffff:...`, CGNAT, oktal/desimal/hex, *path guard* inklusif `~` (`/config.php~`), **redaksi key sadar camelCase + subpohon/non-string** (`standards/redaction-test-vectors.json`) sambil mempertahankan metadata audit aman (`cookie_flags`/`session_id_rotated`/`max_tokens`), validasi header RFC 7230 anti-CRLF/NUL, pemangkasan JSON terukur ketat `<= max_payload_bytes`, *session nonce* telemetri, `calculatePostureScore()` berbasis bukti, `scopeAllowsAndResolveRequest()`, serta **Secure HTTP Transport Adapter atomik (`executeScopedReadOnlyRequest`)** dengan *validated multi-IP fallback*, verifikasi TLS SNI/sertifikat, batas *wall-clock deadline* tunggal lintas *connect + TLS + read*, imunitas `HTTP_PROXY`, `follow_redirects: false`, default aman **`include_raw_body: false`** (`body` sudah teredaksi + `raw_body_included: false`), dan *dual-hash chain-of-custody* (`raw_sha256` & `redacted_sha256`). |
 | **Evals, Pipeline Referensi & Studi Kasus** | [`evals/cases.jsonl`](evals/cases.jsonl) (**60 skenario** lintas 4 agen & 10/10 kontrol `RIKKA-*`), [`evals/run_evals.py`](evals/run_evals.py) (*harness* + penilai rubrik otomatis dengan *exit code* non-nol), [`benchmarks/run_benchmarks.py`](benchmarks/run_benchmarks.py) (4 profil termasuk *4D Apple-to-Apple Fairness Benchmark*), [`examples/minimal_orchestrator.py`](examples/minimal_orchestrator.py), serta [`examples/case-study-walkthrough.md`](examples/case-study-walkthrough.md) dengan *fixture* SHA-256 nyata. |
+| **Remote MCP Server (`workers/rikka-mcp/`)** | Server MCP jarak jauh *stateless* di Cloudflare Workers (**`https://rikka.ionixeternalstudio.co.id/mcp`**, `.mcp.json`, publik tanpa autentikasi) dengan 6 tool deterministik baca-saja (`rikka_evaluate_posture`, `rikka_evaluate_maturity`, `rikka_check_scope`, `rikka_redact_telemetry`, `rikka_lookup_wstg`, `rikka_export_sarif`) serta halaman resmi `/privacy`, `/terms`, `/support`, dan `/health`. `rikka_redact_telemetry` menyensor **kredensial/rahasia teknis saja** (bukan PII umum—nama & alamat email pada input tetap dikembalikan dalam respons tanpa penyimpanan persisten). |
 | **CI Matriks 4 Bahasa & Installer Aman** | GitHub Actions (`permissions: contents: read`, *pinned commit SHAs*, matriks Python `3.10`/`3.12`, PHP `8.2`/`8.4`, Node `22`, **Go `1.22`/`1.24`**, `jsonschema` Draft 2020-12, **24 rangkaian uji** mencakup *4D maturity parity*, *DNS rebinding hook*, server HTTPS lokal TLS SNI + penolakan sertifikat salah, anti-CRLF, *slow-drip deadline*, dan vektor redaksi 4 bahasa) dan `scripts/sync-to-project.sh` dengan pemeriksaan *symlink* seluruh rantai *ancestor*. |
 
 ---
@@ -259,7 +260,9 @@ $posture = RikkaGuard::calculatePostureScore($domainChecks, rootReachable: true,
 
 ```text
 rikka/
-├── .claude-plugin/plugin.json                   # Manifes plugin Claude Code (v1.5.2)
+├── .claude-plugin/{plugin.json,marketplace.json} # Manifes plugin & marketplace Claude Code (v1.5.3)
+├── .codex-plugin/plugin.json                    # Manifes plugin OpenAI/Codex & review test cases (v1.5.3)
+├── .mcp.json                                    # Konfigurasi Remote MCP Server (rikka.ionixeternalstudio.co.id/mcp)
 ├── .github/{CODEOWNERS,FUNDING.yml,dependabot.yml,workflows/validate.yml}
 ├── README.md · README.en.md                     # Dokumentasi lengkap Bahasa Indonesia & Inggris
 ├── SKILL.md                                     # Orkestrator utama Rikka
@@ -293,6 +296,7 @@ rikka/
 ├── {souls,rules,skills,styles,workflows,memorys}/
 ├── evals/{cases.jsonl,run_evals.py,README.md}   # 60 skenario evaluasi perilaku + penilai rubrik otomatis & live LLM
 ├── benchmarks/run_benchmarks.py                 # Benchmark regresi deterministik guard & keadilan 4D (4 profil)
+├── workers/rikka-mcp/                           # Remote Stateless MCP Server Cloudflare Workers (v1.5.3)
 ├── scripts/{sync-to-project.sh,validate.sh}
 ├── tests/run-tests.py                           # 24 rangkaian uji regresi, vektor 4 bahasa, 4D maturity, DNS rebinding, TLS SNI, CRLF, deadline, evals & pipeline
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
@@ -322,6 +326,7 @@ rikka/
 - [x] **v1.5.0** — **Model Evaluasi Keamanan Adil 4-Dimensi (`RIKKA-ARCH-01`)**: klasifikasi **Kelas Kompleksitas Aset (`C0`–`C3`)** untuk perbandingan *apple-to-apple* tanpa bias merek/valuasi biaya; **Dual-Axis Higiene Kerentanan (`N/A != 100%`) × Kematangan Rekayasa (`L0`–`L3`)** dengan penalti *anti-pattern* penyalahgunaan *framework*; **Ketahanan Ancaman Otomatis / AI (`critical_exposure`–`resilient`)**; serta vonis deterministik **`production_fitness`** & **`remediation_strategy`** (`rebuild_or_decommission` | `refactor_and_harden` | `patch_and_harden` | `maintain_and_monitor`). Dilengkapi `standards/maturity-evaluation.json`, `schemas/maturity.schema.json` (8 JSON Schema Draft 2020-12), `standards/maturity-test-vectors.json`, paritas 4 bahasa (`evaluateMaturityProfile()` di Python/PHP/TS/Go), pengayaan *White-Box Threat Hunter v2.0* pada 26 berkas kognitif, **60 skenario evals** (10/10 kontrol `RIKKA-*`), *4D Fairness Benchmark*, dan **24 rangkaian uji CI**.
 - [x] **v1.5.1** — **Pengerasan Transpor Atomik, Eval Grader, Sync Kontrak & Kalibrasi Klaim Jujur**: default aman `include_raw_body=false` (mencegah kebocoran rahasia tidak sengaja pada `body` sambil mempertahankan `raw_sha256` dari *wire bytes* asli & penanda `raw_body_included`), batas *wall-clock deadline* tunggal mencakup *TCP connect + TLS handshake + read*, dan *validated multi-IP fallback* (dengan larangan *retry* pada galat verifikasi TLS) lintas 4 bahasa (Python/PHP/TS/Go); penutupan celah negasi `"without"` + uji *adversarial false-pass* & disklaimer mode *mock* pada `evals/run_evals.py`; sinkronisasi `schemas/*.schema.json` & `standards/*.json` di `scripts/sync-to-project.sh`; `.github/dependabot.yml` + `RIKKA_REQUIRE_ALL=1` di CI agar *skip* runtime tidak pernah lolos diam-diam; serta kalibrasi transparan status validasi & bobot indikatif `RIKKA-ARCH-01`.
 - [x] **v1.5.2** — **Kalibrasi Keterjangkauan Lintas-Framework & Anti-False-Positive SAST/SCA**: pemisahan *hard-cap* RBAC/IDOR terverifikasi runtime vs heuristik SAST/AI statis (`verified === true`), kalibrasi keterjangkauan DB EOL terisolasi (`Medium` jika port tertutup) & advisori SCA *dev-server* build-time (`vite`/`webpack-dev-server` → `Low` pada runtime produksi terkompilasi tanpa menurunkan CVE pustaka runtime), pengecualian stub `index.php` anti-directory-listing di `uploads/`, presisi placeholder `?` dinamis & scoping kepemilikan user lintas framework, serta pembaruan manifes plugin & ikon spesialis.
+- [x] **v1.5.3** — **Remote Stateless MCP Server, Kesiapan Plugin OpenAI & Paritas Redaksi Worker**: peluncuran server MCP jarak jauh di Cloudflare Workers (`workers/rikka-mcp/` pada `https://rikka.ionixeternalstudio.co.id/mcp`, 6 tool deterministik baca-saja, `.mcp.json`), halaman kebijakan & dukungan `/privacy`, `/terms`, `/support` (`GET`/`HEAD`) beserta pengungkapan eksplisit bahwa `rikka_redact_telemetry` hanya menyensor kredensial teknis dan tetap mengembalikan nama/alamat email dari telemetri audit, 5 kasus uji positif & 3 negatif pada `.codex-plugin/plugin.json`, serta paritas penuh redaksi *camelCase*/JWT/AWS/metadata aman pada `workers/rikka-mcp/src/rikkaEngine.ts`.
 - [ ] **v1.6.0** — Adaptor guard Rust (`examples/rust/`), paket agen Blue-Team / Incident Triage (DFIR/TTIS) opsional, dan publikasi hasil evaluasi lapangan terhadap lab terbuka (OWASP Juice Shop / DVWA).
 
 *(Catatan cakupan arsitektur: Rikka tetap dijaga ringan dan bebas ketergantungan sebagai kerangka pengetahuan kognitif + skema kontrak + pustaka host guard, tidak dikembangkan menjadi aplikasi web/dashboard monolitik.)*
@@ -332,10 +337,11 @@ rikka/
 
 Full English documentation is available in **[`README.en.md`](README.en.md)**.
 
-**Rikka** (*六花*, six-petal crystal) `v1.5.2` is an open-source (MIT) **evidence-gated 6-layer cognitive knowledge framework** (`SOUL`, `RULES`, `SKILL`, `STYLE`, `WORKFLOW`, `MEMORY`, `~6.3K–8.8K tokens` per specialist) for **four non-destructive AI security assessment agents** (`stress`, `va`, `pentest`, `analyst`), backed by:
+**Rikka** (*六花*, six-petal crystal) `v1.5.3` is an open-source (MIT) **evidence-gated 6-layer cognitive knowledge framework** (`SOUL`, `RULES`, `SKILL`, `STYLE`, `WORKFLOW`, `MEMORY`, `~6.3K–8.8K tokens` per specialist) for **four non-destructive AI security assessment agents** (`stress`, `va`, `pentest`, `analyst`), backed by:
 
 - **8 JSON Schema Draft 2020-12 Contracts** (`schemas/`, including `scope.schema.json`, `RIKKA-ARCH-01` 4-Dimensional `maturity.schema.json`, and mandatory SHA-256 `evidenceProvenance` objects on `confirmed`/`verified` findings, with optional `CVSS v4.0`, `FIRST EPSS`, `whitebox_witness`, and dual-hash provenance fields).
 - **4-Language Deterministic Host Guards, 4D Maturity Evaluators & Atomic Secure HTTP Transports** (`examples/RikkaGuard.php`, `rikka_guard.py`, `rikkaGuard.ts`, `go/rikka_guard.go`) verified against shared cross-language test vectors (`standards/*-test-vectors.json`), live local HTTP/HTTPS TLS SNI & hostname-mismatch tests, stateful DNS-rebinding pinning tests, CRLF header rejection, and wall-clock deadline enforcement.
+- **Remote Stateless MCP Server (`workers/rikka-mcp/` & `.mcp.json`)**: Cloudflare Workers Streamable HTTP MCP server at `https://rikka.ionixeternalstudio.co.id/mcp` exposing 6 deterministic read-only tools (`rikka_evaluate_posture`, `rikka_evaluate_maturity`, `rikka_check_scope`, `rikka_redact_telemetry`, `rikka_lookup_wstg`, `rikka_export_sarif`) alongside `/privacy`, `/terms`, `/support`, and `/health` pages.
 - **60-Scenario Behavioral Eval Corpus + Automated Rubric Grader + 4D Fairness Benchmark + Minimal Reference Pipeline** (`evals/cases.jsonl`, `evals/run_evals.py`, `benchmarks/run_benchmarks.py`, `examples/minimal_orchestrator.py`).
 - **Reproducible End-to-End Case Study** (`examples/case-study-walkthrough.md`) linked to real fixture [`examples/fixtures/app.js.map.sample`](examples/fixtures/app.js.map.sample).
 

@@ -6,10 +6,10 @@ description: >
   readiness, and honest threat-taxonomy scope communication.
 layer: skill
 agent: analyst
-version: 1.5.2
+version: 1.5.3
 author: Uben Wisnu
 license: MIT
-last_updated: 2026-12-17
+last_updated: 2027-01-01
 ---
 
 # SKILL — Executive Governance & Cross-Pillar Analyst (`analyst`)

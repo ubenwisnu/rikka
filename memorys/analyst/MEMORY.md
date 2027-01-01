@@ -5,8 +5,8 @@ description: >
   tracking, environment-aware wording, and sector-calibrated regulatory precision (analyst).
 layer: memory
 agent: analyst
-version: 1.5.2
-last_updated: 2026-12-17
+version: 1.5.3
+last_updated: 2027-01-01
 ---
 
 # MEMORY — Executive Governance & Cross-Pillar Analyst (`analyst`)

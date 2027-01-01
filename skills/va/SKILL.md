@@ -6,10 +6,10 @@ description: >
   OS-distro backport confidence grading, client-side supply-chain hygiene, RPKI, and Post-Quantum TLS.
 layer: skill
 agent: va
-version: 1.5.2
+version: 1.5.3
 author: Uben Wisnu
 license: MIT
-last_updated: 2026-12-17
+last_updated: 2027-01-01
 ---
 
 # SKILL — Vulnerability Assessment Specialist (`va`)

@@ -114,7 +114,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "rikka_redact_telemetry",
     description:
-      "Deterministically redact secrets, tokens, passwords, private keys, and sensitive keys from raw text or structured JSON telemetry.",
+      "Deterministically redact technical credentials and secrets (Bearer/Basic tokens, JWTs, API keys, passwords, cookies, private keys, and sensitive credential keys) from raw text or structured JSON audit telemetry. Note: this tool targets technical secrets only and does not redact general PII—personal names, email addresses, and other non-secret fields present in submitted audit telemetry are preserved and returned in the response.",
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -126,11 +126,12 @@ const TOOL_DEFINITIONS = [
       properties: {
         text: {
           type: "string",
-          description: "Optional raw text to redact.",
+          description: "Optional raw audit telemetry text to redact credentials from.",
         },
         data: {
           type: "object",
-          description: "Optional structured JSON object/array to redact.",
+          additionalProperties: true,
+          description: "Optional structured JSON object to redact credentials from (nested objects and arrays are sanitized recursively).",
         },
       },
     },
@@ -356,7 +357,20 @@ export default {
       const pageContent: Record<string, { title: string; body: string }> = {
         "/privacy": {
           title: "Rikka — Privacy Policy",
-          body: "<p><strong>Rikka MCP</strong> (<code>rikka.ionixeternalstudio.co.id</code>) is a stateless, non-destructive security audit evaluation server. All tool calls (posture scoring, 4D maturity evaluation, scope validation, secret redaction, SARIF export, and OWASP WSTG v4.2 lookup) execute in-memory without persistent storage, databases, cookies, or third-party tracking. Submitted payloads are never logged or retained after the HTTP response completes.</p><p>Contact: <a href=\"https://github.com/ubenwisnu/rikka/issues\">github.com/ubenwisnu/rikka/issues</a></p>",
+          body: [
+            `<p class="meta"><strong>Effective / Last Updated:</strong> January 1, 2027 &middot; <strong>Service:</strong> <code>rikka.ionixeternalstudio.co.id</code></p>`,
+            `<p><strong>Rikka MCP</strong> is a stateless, non-destructive security audit evaluation server providing posture scoring, 4D maturity evaluation, read-only scope validation, credential redaction, SARIF export, and OWASP WSTG v4.2 control lookups.</p>`,
+            `<h2>1. Data Processed in Tool Requests</h2>`,
+            `<p>When you invoke Rikka MCP tools, the server processes only the inputs you explicitly submit in each request (such as security findings, HTTP headers, configuration metadata, or audit telemetry text and JSON). Depending on what you include in your submission, audit telemetry may contain personally identifiable information (PII) such as <strong>names, email addresses, usernames, or IP addresses</strong>.</p>`,
+            `<h2>2. Telemetry Redaction Tool (<code>rikka_redact_telemetry</code>) — Important Disclosure</h2>`,
+            `<div class="callout"><p><strong>Scope of Redaction:</strong> <code>rikka_redact_telemetry</code> is designed specifically to redact <em>technical secrets and authentication credentials</em> (such as Bearer/Basic tokens, JWTs, API keys, passwords, cookies, private keys, and credential-named fields). <strong>It does not redact general personal information (PII).</strong></p><p><strong>Names and Email Addresses Returned:</strong> If your submitted audit telemetry contains personal identifiers—specifically <strong>names and email addresses</strong> (for example, author names, user records, or email addresses inside log lines or JSON fields)—<code>rikka_redact_telemetry</code> <strong>preserves and returns those names and email addresses verbatim</strong> in the tool response (<code>redacted_text</code> and <code>redacted_data</code>).</p><p>If your workflow requires removing personal names, email addresses, or other PII, please strip or anonymize them before submitting telemetry to Rikka MCP.</p></div>`,
+            `<h2>3. Stateless Execution, Storage &amp; Retention</h2>`,
+            `<ul><li><strong>No Persistent Storage:</strong> All tool evaluations execute strictly in-memory. Rikka MCP maintains no databases, user accounts, cookies, or persistent storage for submitted payloads.</li><li><strong>No Application Payload Logging:</strong> Rikka's application code does not log, archive, or retain submitted audit telemetry, findings, names, email addresses, or tool outputs after the HTTP response completes.</li><li><strong>Infrastructure Transport Metadata:</strong> The server runs on Cloudflare Workers. Standard transient edge network metadata (such as HTTP method, path, status code, latency, and connection telemetry) may be processed by Cloudflare to route requests and mitigate abuse, governed by Cloudflare's Privacy Policy.</li></ul>`,
+            `<h2>4. Data Sharing &amp; Third Parties</h2>`,
+            `<p>Rikka MCP does not sell, rent, or share submitted payloads with third parties, advertisers, or analytics trackers. Tool outputs are returned solely to the invoking MCP client (such as ChatGPT).</p>`,
+            `<h2>5. User Control &amp; Contact</h2>`,
+            `<p>Because Rikka MCP does not store personal data persistently, you maintain full control over what data is submitted per request. For privacy questions or security reports, contact us at <a href="https://github.com/ubenwisnu/rikka/issues">github.com/ubenwisnu/rikka/issues</a>.</p>`,
+          ].join(""),
         },
         "/terms": {
           title: "Rikka — Terms of Service",
@@ -364,11 +378,11 @@ export default {
         },
         "/support": {
           title: "Rikka — Support",
-          body: "<p>For documentation, bug reports, security disclosures, or integration support for <strong>Rikka</strong> and <code>rikka-mcp</code>:</p><ul><li>GitHub Repository: <a href=\"https://github.com/ubenwisnu/rikka\">github.com/ubenwisnu/rikka</a></li><li>Issue Tracker: <a href=\"https://github.com/ubenwisnu/rikka/issues\">github.com/ubenwisnu/rikka/issues</a></li><li>MCP Health: <a href=\"/health\">/health</a></li></ul>",
+          body: "<p>For documentation, bug reports, security disclosures, or integration support for <strong>Rikka</strong> and <code>rikka-mcp</code>:</p><ul><li>GitHub Repository: <a href=\"https://github.com/ubenwisnu/rikka\">github.com/ubenwisnu/rikka</a></li><li>Issue Tracker: <a href=\"https://github.com/ubenwisnu/rikka/issues\">github.com/ubenwisnu/rikka/issues</a></li><li>Privacy Policy: <a href=\"/privacy\">/privacy</a></li><li>MCP Health: <a href=\"/health\">/health</a></li></ul>",
         },
       };
       const page = pageContent[url.pathname];
-      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${page.title}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;line-height:1.6;color:#111}code{background:#f4f4f5;padding:2px 6px;border-radius:4px}</style></head><body><h1>${page.title}</h1>${page.body}</body></html>`;
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${page.title}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:740px;margin:36px auto;padding:0 18px 40px;line-height:1.65;color:#111827;background:#fff}h1{font-size:1.65rem;margin-bottom:.5rem}h2{font-size:1.1rem;margin-top:1.5rem;margin-bottom:.4rem;color:#0f172a}.meta{color:#475569;font-size:.9rem;margin-bottom:1.25rem}code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:.9em}.callout{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f172a;border-radius:6px;padding:12px 16px;margin:12px 0}.callout p:first-child{margin-top:0}.callout p:last-child{margin-bottom:0}ul{padding-left:1.25rem}li{margin-bottom:.45rem}a{color:#1d4ed8}</style></head><body><h1>${page.title}</h1>${page.body}</body></html>`;
       return new Response(request.method === "HEAD" ? null : html, {
         status: 200,
         headers: {

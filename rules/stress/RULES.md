@@ -6,8 +6,8 @@ description: >
 layer: rules
 agent: stress
 enforcement: immutable
-version: 1.5.2
-last_updated: 2026-12-17
+version: 1.5.3
+last_updated: 2027-01-01
 ---
 
 # RULES — Performance & Resilience Specialist (`stress`)

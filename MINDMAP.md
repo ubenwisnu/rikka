@@ -82,4 +82,5 @@ flowchart LR
 | **JSON Schemas** | `schemas/*.schema.json` | 8 Draft 2020-12 strict contracts (`scope`, `assess`, `challenge`, `finding`, `posture`, `maturity`, `stress-report`, `analyst-report`) |
 | **Reference Guards** | `examples/rikka_guard.py`, `examples/RikkaGuard.php`, `examples/rikkaGuard.ts`, `examples/go/rikka_guard.go` | 4-language parity implementations for SSRF/IP blocking, path guard, Soft-200 canary, redaction, posture math, 4D maturity evaluation (`RIKKA-ARCH-01`), and SARIF v2.1.0 export |
 | **Evals & Benchmarks** | `evals/cases.jsonl`, `benchmarks/run_benchmarks.py` | 60 behavioral LLM eval scenarios & synthetic Hardened vs. Vulnerable vs. Soft-200 Trap vs. 4D Fairness benchmark harness |
+| **Remote MCP & Plugins** | `workers/rikka-mcp/`, `.mcp.json`, `.codex-plugin/plugin.json`, `.claude-plugin/` | Stateless Cloudflare Workers MCP server (`rikka.ionixeternalstudio.co.id/mcp`, 6 read-only tools, `/privacy`, `/terms`, `/support`) & AI plugin manifests |
 | **Installer & CI** | `scripts/sync-to-project.sh`, `scripts/validate.sh`, `tests/run-tests.py` | Safe multi-agent sync (symlink-hardened) and 24-test 4-language regression suite |

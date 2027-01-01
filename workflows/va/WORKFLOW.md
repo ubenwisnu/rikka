@@ -5,8 +5,8 @@ description: >
   refutation, and narrative synthesis workflow for the VA Specialist Agent (va).
 layer: workflow
 agent: va
-version: 1.5.2
-last_updated: 2026-12-17
+version: 1.5.3
+last_updated: 2027-01-01
 ---
 
 # WORKFLOW — Vulnerability Assessment Specialist (`va`)

@@ -12,14 +12,14 @@
   <a href="#evals-orchestrator--benchmarks">Evals &amp; Orchestrator</a> &nbsp;·&nbsp;
   <a href="examples/case-study-walkthrough.md">Case Study</a> &nbsp;·&nbsp;
   <a href="MINDMAP.md">Mindmap</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">v1.5.2</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">v1.5.3</a> &nbsp;·&nbsp;
   <a href="README.md">Bahasa Indonesia</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/ubenwisnu/rikka/actions/workflows/validate.yml"><img src="https://github.com/ubenwisnu/rikka/actions/workflows/validate.yml/badge.svg" alt="CI Validation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-228AD6.svg?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.5.2-EC1B7C.svg?style=flat-square" alt="Release v1.5.2"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.5.3-EC1B7C.svg?style=flat-square" alt="Release v1.5.3"></a>
   <a href="#4-language-deterministic-host-guards"><img src="https://img.shields.io/badge/host_guards-Python%20%7C%20PHP%20%7C%20TS%20%7C%20Go-7B2CBF.svg?style=flat-square" alt="4-Language Host Guards"></a>
   <a href="evals/cases.jsonl"><img src="https://img.shields.io/badge/evals-60_rubric_cases-228AD6.svg?style=flat-square" alt="60 Eval Rubric Cases"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/posture-non--destructive-0D9488.svg?style=flat-square" alt="Non-Destructive Posture"></a>
@@ -35,6 +35,7 @@ Rikka separates security reasoning into **6 cognitive layers** (`SOUL`, `RULES`,
 - **4-Dimensional Fair Security Evaluation Model (`RIKKA-ARCH-01`)**: Objective **Asset Complexity Class (`C0`–`C3`)**, Dual-Axis **Vulnerability Hygiene (`N/A != 100%`) × Engineering Maturity (`L0`–`L3`)** with anti-pattern penalties for framework misuse, **Automated-Threat Resilience (`critical_exposure`–`resilient`)**, and deterministic **Production Fitness & Rebuild-vs-Patch Verdict**—zero monetary speculation and zero brand bias.
 - **4-Language Deterministic Host Guards, 4D Maturity Evaluators & Atomic Secure HTTP Transports** in **Python, PHP, TypeScript, and Go** (`examples/`), verified against shared cross-language test vectors (`standards/*-test-vectors.json`) and real local HTTP/HTTPS socket integration tests.
 - **60-Scenario Behavioral Evaluation Corpus & Automated Rubric Grader** (`evals/cases.jsonl`, `evals/run_evals.py`) plus a **zero-dependency Reference Collector & Optional LLM Pipeline** (`examples/minimal_orchestrator.py`).
+- **Remote Stateless MCP Server (`workers/rikka-mcp/` & `.mcp.json`)**: Cloudflare Workers Streamable HTTP MCP endpoint at **`https://rikka.ionixeternalstudio.co.id/mcp`** exposing 6 deterministic read-only tools (`rikka_evaluate_posture`, `rikka_evaluate_maturity`, `rikka_check_scope`, `rikka_redact_telemetry`, `rikka_lookup_wstg`, `rikka_export_sarif`) alongside `/privacy`, `/terms`, `/support`, and `/health` (`GET`/`HEAD`). `rikka_redact_telemetry` targets technical credentials/secrets only and does not redact general PII—names and email addresses in submitted audit telemetry are preserved and returned verbatim without persistent storage.
 
 > **Core security invariant:** AI reasons over hypotheses, filters noise, and translates risk into business impact—while **every critical enforcement boundary (RoE scope gate, DNS-pinned non-redirecting HTTP transport, SSRF/NAT64 blocking, secret redaction, Dual-Canary Anti-Soft-200, SHA-256 provenance, and 6-domain posture scoring) is enforced deterministically in host code**.
 
@@ -151,6 +152,7 @@ Demonstrates the complete lifecycle in one stdlib Python script: fail-closed bra
 | **4-Dimensional Maturity Model (`RIKKA-ARCH-01`)** | **Deterministic reference model (4-language parity verified)** (`standards/maturity-test-vectors.json`) | Pillar weights, maturity thresholds, and `remediation_strategy` verdicts are **indicative reference rules** (not yet empirically calibrated against actuarial breach datasets) and should always be reviewed with human security judgment. |
 | **60 Behavioral Eval Rubric Cases (`evals/cases.jsonl`)** | **Corpus + automated rubric grader tested (deterministic CI & offline mock self-tests)** | Published live LLM pass-rate tables (OpenAI / Anthropic / Ollama) are **not** yet bundled; run `evals/run_evals.py --provider openai\|anthropic\|ollama --limit 0` against your chosen models. |
 | **Synthetic Regression Benchmark (`benchmarks/run_benchmarks.py`)** | **4-profile deterministic guard benchmark** (`0.0%` synthetic Soft-200 FP, `0` redaction leaks) | Proves deterministic host-guard invariants on controlled fixtures—**not** live LLM accuracy on arbitrary production targets. |
+| **Remote Stateless MCP Server (`workers/rikka-mcp/`)** | **Type-checked (`tsc --noEmit`) & verified against `standards/redaction-test-vectors.json`** | Runs statelessly on Cloudflare Workers (no payload persistence); `rikka_redact_telemetry` redacts technical secrets only and preserves/returns non-secret fields including names and email addresses. |
 
 ---
 
